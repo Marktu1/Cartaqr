@@ -6,7 +6,7 @@ import { NewsletterForm } from './NewsletterForm';
 const SHOW_ON = [/^\/$/, /^\/precos$/, /^\/ocasioes\//];
 const COOLDOWN_DAYS = 14;
 
-/** Pop-up de newsletter para visitantes novos: aparece uma vez (depois de ~12 s, 45 % de scroll ou intenção de sair) e respeita "fechar" durante 14 dias. */
+/** Pop-up de newsletter para visitantes novos: aparece uma vez (depois de ~45 s, ou de ler 75 % da página após 20 s, ou intenção de sair no computador) e respeita "fechar" durante 14 dias. */
 export function NewsletterPopup({ enabled }: { enabled: boolean }) {
   const path = usePathname(); const [open, setOpen] = useState(false); const shown = useRef(false); const opener = useRef<HTMLElement | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -20,8 +20,9 @@ export function NewsletterPopup({ enabled }: { enabled: boolean }) {
     try { const v = JSON.parse(localStorage.getItem('cq_nl') || 'null'); if (v && (v.s || Date.now() - v.t < COOLDOWN_DAYS * 86400_000)) return; if (sessionStorage.getItem('cq_nl_seen')) return; } catch { /* sem storage: continua */ }
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; void reduceMotion;
     const show = () => { if (shown.current) return; shown.current = true; opener.current = document.activeElement as HTMLElement; try { sessionStorage.setItem('cq_nl_seen', '1'); } catch { /* */ } setOpen(true); };
-    const timer = setTimeout(show, 12_000);
-    const onScroll = () => { const h = document.documentElement; if ((h.scrollTop + window.innerHeight) / h.scrollHeight > 0.45) show(); };
+    const start = Date.now();
+    const timer = setTimeout(show, 45_000);
+    const onScroll = () => { if (Date.now() - start < 20_000) return; const h = document.documentElement; if ((h.scrollTop + window.innerHeight) / h.scrollHeight > 0.75) show(); };
     const onLeave = (e: MouseEvent) => { if (e.clientY <= 0) show(); };
     window.addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('mouseleave', onLeave);
     return () => { clearTimeout(timer); window.removeEventListener('scroll', onScroll); document.removeEventListener('mouseleave', onLeave); };
