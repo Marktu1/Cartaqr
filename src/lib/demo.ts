@@ -80,7 +80,7 @@ export const DEMOS: DemoLetter[] = [
       { title: 'A cozinha aos domingos', description: 'O cheiro do teu guisado a chamar toda a gente à mesa.' },
       { title: 'O primeiro dia de aulas', description: 'Seguraste-me a mão até eu ganhar coragem.', date: '2005-09-12' },
       { title: 'As viagens de carro', description: 'As tuas canções desafinadas que ainda sei de cor.' }],
-    photos: [{ caption: 'Domingo em família', hue: 28, img: '/media/artes/dia-mae.webp' }, { caption: 'Os teus abraços', hue: 15 }, { caption: 'Sempre juntos', hue: 40 }],
+    photos: [{ caption: 'Domingo em família', hue: 28, img: '/media/artes/dia-mae.webp' }, { caption: 'Os teus abraços', hue: 15, img: '/media/artes/familia.webp' }, { caption: 'Sempre juntos', hue: 40, img: '/media/artes/batizado.webp' }],
   },
 ];
 

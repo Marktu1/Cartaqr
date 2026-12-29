@@ -1,0 +1,22 @@
+{
+  "3": "categories.ts",
+  "4": "db.ts",
+  "7": "next",
+  "10": "env",
+  "13": "dependencies",
+  "15": "services",
+  "17": "get",
+  "18": "updates",
+  "19": "package.json",
+  "20": "scripts",
+  "21": "tailwindcss",
+  "22": "lenis",
+  "23": "@anthropic-ai/sdk",
+  "26": "next-env.d.ts",
+  "27": "autoprefixer@^10.6.1",
+  "29": "pdf-lib",
+  "30": "react-dom",
+  "31": "@types/node@^26.6.2",
+  "35": "@types/qrcode@^1.5.6",
+  "36": "@types/react@^19.3.0"
+}
