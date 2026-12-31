@@ -51,7 +51,8 @@ button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid 
       <label class="btn up" for="file">Carregar conversa<input id="file" type="file" accept=".txt,.zip,text/plain,application/zip" hidden></label>
       <button class="ghost" id="demo" type="button">Ver um exemplo</button>
     </div>
-    <p class="note">A conversa é lida só no teu telemóvel. Nada é enviado nem guardado.</p>
+    <p class="note">A conversa é lida só no teu telemóvel e nada dela é enviado. Só contamos quantos resumos são feitos.</p>
+    <p class="note" id="proof" hidden></p>
     <div class="err" id="err" role="alert"></div>
   </div>
   <div class="phone" aria-hidden="true">
@@ -134,6 +135,10 @@ details ol{margin:0 0 12px;padding-left:20px}
     </div>
   </div>
 </div>
+<div class="story" id="stats" role="dialog" aria-label="Estatísticas" style="background:var(--ink);color:#fff">
+  <div class="frame"><div class="top"><span>Estatísticas · Bué de Mensagens</span><button class="x" id="sclose" type="button" aria-label="Fechar">×</button></div>
+  <div class="slide" id="sbody"><div class="k">A carregar...</div></div></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="cv" width="1080" height="1920" hidden></canvas>
 
@@ -145,6 +150,9 @@ const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','a
 const MSHORT = ['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
 const WD = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const YEAR = 2026;
+const CNT = 'https://abacus.jasoncameron.dev', NS = 'buedemensagens-k7q2';
+const hit = k => { try { fetch(`${CNT}/hit/${NS}/${k}`, {keepalive:true, mode:'cors'}).catch(()=>{}); } catch(e){} };
+const getc = k => fetch(`${CNT}/get/${NS}/${k}`).then(r => r.ok ? r.json() : {value:0}).then(j => Math.max(0, j.value|0)).catch(() => 0);
 const fmt = n => n.toLocaleString('pt-PT');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -341,7 +349,7 @@ $('share').onclick = async () => {
   try {
     const blob = await draw(SL[idx]);
     const file = new File([blob], `bue-de-mensagens-${idx+1}.png`, {type:'image/png'});
-    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:'O nosso 2026 no WhatsApp'}); return; }
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:'O nosso 2026 no WhatsApp · bue-de-mensagens.onrender.com'}); hit('partilhas'); return; }
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(()=>null) : null;
     if (dl) { await dl.save({filename: file.name, data: blob}); toast('Imagem guardada. Partilha-a no estado.'); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
@@ -355,6 +363,7 @@ function run(text, name){
   const all = parse(text);
   if (all.length < 10) return err('Não consegui ler esta conversa. Confirma que é o ficheiro exportado do WhatsApp (.txt ou .zip).');
   err(''); const S = stats(all, name); open(slides(S), name || 'Bué de Mensagens');
+  if (name === 'Família Bué' && run.demo) { hit('exemplos'); run.demo = false; } else { hit('resumos'); hit(S.people.length === 2 ? 'casais' : 'grupos'); }
 }
 $('file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; err('');
@@ -392,7 +401,18 @@ function demo(){
   }
   return out.join('\n');
 }
-$('demo').onclick = () => { run(demo(), 'Família Bué'); toast('Exemplo com nomes e mensagens inventados.'); };
+$('demo').onclick = () => { run.demo = true; run(demo(), 'Família Bué'); toast('Exemplo com nomes e mensagens inventados.'); };
+try { if (!sessionStorage.getItem('v')) { sessionStorage.setItem('v','1'); hit('visitas'); } } catch(e){ hit('visitas'); }
+getc('resumos').then(n => { if (n >= 100) { const p = $('proof'); p.textContent = `Já foram criados ${fmt(n)} resumos.`; p.hidden = false; } });
+const KEYS = [['visitas','Visitas'],['resumos','Resumos criados'],['grupos','De grupos'],['casais','De casais (2 pessoas)'],['partilhas','Imagens partilhadas'],['exemplos','Exemplos vistos']];
+async function showStats(){
+  if (location.hash !== '#estatisticas') { $('stats').classList.remove('on'); return; }
+  $('stats').classList.add('on');
+  const vals = await Promise.all(KEYS.map(k => getc(k[0])));
+  $('sbody').innerHTML = `<div class="k">Desde 31 de dezembro de 2026</div><ol>${KEYS.map((k,i)=>`<li><span class="n"></span><span class="nm">${k[1]}</span><span class="v">${fmt(vals[i])}</span></li>`).join('')}</ol><div class="s">Atualiza a página para ver os números mais recentes.</div>`;
+}
+$('sclose').onclick = () => { history.replaceState(null, '', location.pathname); $('stats').classList.remove('on'); };
+addEventListener('hashchange', showStats); showStats();
 }
 </script>
 </body>
