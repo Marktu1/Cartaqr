@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bué de Mensagens</title>
+<meta name="claude:search" content="Ferramenta que transforma uma conversa exportada do WhatsApp num resumo do ano em formato de stories, com números, rankings, emojis e prémios divertidos. A pessoa carrega o ficheiro da conversa e percorre slides coloridos para partilhar no estado. Parecido com uma retrospetiva anual ao estilo Wrapped. Tudo é lido no próprio telemóvel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#d7263d;--yel:#ffc845;--ink:#161214;--paper:#fff7ec;--pink:#ff6fa3;--teal:#14a38f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Archivo,Inter,sans-serif;font-weight:900;line-height:1.02;margin:0}
+button,.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer}
+button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{max-width:1240px;margin:0 auto;padding:28px 20px 40px;display:grid;gap:32px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:56px 32px 64px}}
+.brand{font:800 15px Archivo,sans-serif;letter-spacing:.01em;opacity:.9}
+.hero h1{font-size:clamp(46px,11vw,92px);margin:14px 0 14px}
+.hero h1 span{color:var(--yel)}
+.lead{font-size:18px;max-width:30em;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.up{background:var(--yel);color:var(--ink);display:inline-flex;align-items:center;gap:10px}
+.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.note{font-size:14px;margin:16px 0 0;opacity:.92;max-width:34em}
+.err{background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;margin-top:16px;display:none}
+.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:9/18.5;background:var(--ink);border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.35);transform:rotate(3deg)}
+.phone .scr{height:100%;border-radius:32px;background:var(--yel);color:var(--ink);padding:44px 22px 24px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.phone .bars{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:4px}
+.phone .bars i{flex:1;height:3px;border-radius:2px;background:rgba(22,18,20,.25)}
+.phone .bars i.on{background:var(--ink)}
+.phone .k{font-weight:600;font-size:14px}
+.phone .big{font-size:64px;margin:auto 0 6px}
+.phone .t{font:800 22px/1.1 Archivo,sans-serif}
+.phone .s{font-size:14px;margin-top:10px}
+.phone .f{margin-top:auto;font:800 12px Archivo,sans-serif;opacity:.7}
+</style>
+<header class="hero">
+  <div>
+    <div class="brand">Bué de Mensagens · 2026</div>
+    <h1>O vosso ano no WhatsApp, <span>em stories.</span></h1>
+    <p class="lead">Quem fala mais, quem nunca responde, a hora em que o grupo acorda e os emojis do ano. Carrega uma conversa e partilha o resumo no estado.</p>
+    <div class="cta">
+      <label class="btn up" for="file">Carregar conversa<input id="file" type="file" accept=".txt,.zip,text/plain,application/zip" hidden></label>
+      <button class="ghost" id="demo" type="button">Ver um exemplo</button>
+    </div>
+    <p class="note">A conversa é lida só no teu telemóvel. Nada é enviado nem guardado.</p>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="scr">
+      <div class="bars"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="k">O dia mais agitado</div>
+      <div class="big">14 fev.</div>
+      <div class="t">1 284 mensagens num só dia</div>
+      <div class="s">O que é que aconteceu nesse dia, família?</div>
+      <div class="f">buedemensagens · 2026</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.how{background:var(--paper);color:var(--ink)}
+.how .in{max-width:1240px;margin:0 auto;padding:44px 20px 52px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.how .in{grid-template-columns:repeat(3,minmax(0,1fr));padding:56px 32px}}
+.how h2{font-size:clamp(30px,6vw,44px);grid-column:1/-1}
+.step b{font:900 44px Archivo,sans-serif;color:var(--red);display:block;line-height:1}
+.step h3{font:800 20px Archivo,sans-serif;margin:8px 0 6px}
+.step p{margin:0}
+details{margin-top:10px;background:#fff;border-radius:14px;padding:4px 14px}
+summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+details ol{margin:0 0 12px;padding-left:20px}
+.fine{grid-column:1/-1;font-size:13px;opacity:.75;margin:0}
+</style>
+<section class="how">
+  <div class="in">
+    <h2>Como fazer o teu</h2>
+    <div class="step"><b>1</b><h3>Exporta a conversa</h3>
+      <p>Escolhe um grupo ou uma conversa a dois e exporta-a sem multimédia.</p>
+      <details><summary>No Android</summary><ol><li>Abre a conversa e toca nos três pontos.</li><li>Mais, depois Exportar conversa.</li><li>Sem multimédia e guarda o ficheiro no telemóvel.</li></ol></details>
+      <details><summary>No iPhone</summary><ol><li>Abre a conversa e toca no nome no topo.</li><li>Exportar conversa, depois Sem multimédia.</li><li>Guardar em Ficheiros.</li></ol></details>
+    </div>
+    <div class="step"><b>2</b><h3>Carrega aqui</h3><p>Escolhe o ficheiro .txt ou .zip que guardaste. Em segundos aparece o resumo de 2026.</p></div>
+    <div class="step"><b>3</b><h3>Partilha</h3><p>Percorre os stories e partilha os teus favoritos no estado ou no grupo. Quem aparece no ranking vai querer fazer o seu.</p></div>
+    <p class="fine">Bué de Mensagens não tem ligação ao WhatsApp nem à Meta. Os resultados são para diversão.</p>
+  </div>
+</section>
+
+<style>
+.story{position:fixed;inset:0;z-index:10;display:none;background:var(--ink)}
+.story.on{display:block}
+.frame{position:absolute;inset:0;margin:auto;max-width:480px;display:flex;flex-direction:column;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i b{display:block;height:100%;width:0;background:currentColor}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:800 14px Archivo,sans-serif}
+.x{background:transparent;color:inherit;min-height:44px;padding:0 6px;font-size:28px;line-height:1}
+.slide{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px 0;position:relative}
+.slide .k{font-weight:600;font-size:17px;margin-bottom:10px}
+.slide .big{font-size:clamp(60px,20vw,108px);word-break:break-word}
+.slide .big.sm{font-size:clamp(40px,12vw,64px)}
+.slide .t{font:800 26px/1.12 Archivo,sans-serif;margin-top:8px}
+.slide .s{font-size:17px;margin-top:14px;max-width:24em}
+.slide ol{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.slide li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:18px}
+.slide li .n{font:900 22px Archivo,sans-serif}
+.slide li .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slide li .v{font-weight:600;opacity:.85}
+.slide li.aw{grid-template-columns:minmax(0,1fr);gap:0;line-height:1.3}
+.slide li.aw small{font-size:14px;opacity:.85}
+.split{display:flex;height:56px;border-radius:14px;overflow:hidden;margin-top:18px;font:800 16px Archivo,sans-serif}
+.split div{display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}
+.tapL,.tapR{position:absolute;top:0;bottom:0;width:35%;background:transparent;min-height:0;padding:0;border-radius:0}
+.tapL{left:-20px}.tapR{right:-20px;width:65%}
+.bot{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.foot{font:800 12px Archivo,sans-serif;opacity:.7}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:11;max-width:90vw;text-align:center}
+</style>
+<div class="story" id="story" role="dialog" aria-modal="true" aria-label="Resumo do ano">
+  <div class="frame">
+    <div class="prog" id="prog"></div>
+    <div class="top"><span id="sname">Bué de Mensagens</span><button class="x" id="close" type="button" aria-label="Fechar">×</button></div>
+    <div class="slide" id="slide"></div>
+    <div class="bot">
+      <span class="foot" id="foot">buedemensagens · 2026</span>
+      <button class="sh" id="share" type="button">Partilhar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="cv" width="1080" height="1920" hidden></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MSHORT = ['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+const WD = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const YEAR = 2026;
+const fmt = n => n.toLocaleString('pt-PT');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const RX = /^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([AaPp]\.?\s?[Mm]\.?)?\]?\s*(?:[-–]\s*)?([^:]{1,60}?):\s?(.*)$/;
+const MEDIA = /(multim[eé]dia omitid|media omitted|imagem omitida|image omitted|v[ií]deo omitido|video omitted|[aá]udio omitido|audio omitted|sticker omitted|figurinha omitida|autocolante omitido|gif omitid|gif omitted|documento omitido|document omitted|<anexado:|<attached:|\(ficheiro anexado\)|\(file attached\))/i;
+const AUDIO = /([aá]udio omitido|audio omitted|\.opus\b)/i;
+const DELETED = /(mensagem foi apagada|apagaste esta mensagem|message was deleted|you deleted this message|mensagem apagada)/i;
+const LAUGH = /(k{3,}|(?:ha){2,}|(?:he){3,}|rsrs|😂|🤣)/gi;
+const LOVE = /\b(amo-te|te amo|amo te|amo-vos|love you|ti amo)\b/gi;
+const GM = /\bbom\s+dia\b/i;
+const STOP = new Set('para que com não uma mais como mas foi ele das tem seu sua quando muito nos está também pelo pela até isso ela entre era depois sem mesmo aos ter seus quem nas esse eles estão você tinha foram essa num nem suas meu minha têm numa pelos elas havia seja qual será nós tenho lhe deles essas esses pelas este fosse dele vocês lhes meus minhas teu tua teus tuas nosso nossa nossos nossas dela delas esta estes estas aquele aquela aqueles aquelas isto aquilo estou estamos estive esteve vamos ainda aqui então assim agora hoje tudo nada coisa pode fazer porque pois onde mensagem apagada omitido omitida multimédia multimedia media omitted image imagem audio áudio sticker https http editada deleted message this anexado ficheiro vai vou estava estar fica ficar sabe acho faz tás tava tipo isso aí lá cá dizer disse quer queres pra pro tens tem também então essa será sobre todos todas cada outra outro outras outros nossa'.split(' '));
+
+function norm(t){ return t.replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g,'').replace(/[\u202f\u00a0]/g,' '); }
+
+function parse(text){
+  const lines = norm(text).split(/\r?\n/);
+  const raw = []; let dayFirst = null, last = null;
+  for (const l of lines){
+    const m = RX.exec(l);
+    if (m && !/^\d{1,4}$/.test(m[8].trim())){
+      raw.push(m); last = m;
+      const a = +m[1], b = +m[2];
+      if (m[1].length < 4 && dayFirst === null){ if (a > 12) dayFirst = true; else if (b > 12) dayFirst = false; }
+    } else if (last) { last[9] += '\n' + l; }
+  }
+  if (dayFirst === null) dayFirst = true;
+  const out = [];
+  for (const m of raw){
+    let y, mo, d;
+    if (m[1].length === 4){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else { y = +m[3]; if (y < 100) y += 2000; d = dayFirst ? +m[1] : +m[2]; mo = dayFirst ? +m[2] : +m[1]; }
+    let h = +m[4]; const ap = (m[7]||'').toLowerCase();
+    if (ap.startsWith('p') && h < 12) h += 12; if (ap.startsWith('a') && h === 12) h = 0;
+    const t = new Date(y, mo-1, d, h, +m[5], +(m[6]||0));
+    if (isNaN(t)) continue;
+    out.push({t, a: m[8].trim(), x: m[9]});
+  }
+  return out;
+}
+
+const inc = (o,k,n=1) => { o[k] = (o[k]||0) + n; };
+const top = (o,n) => Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const dkey = t => t.getFullYear()*10000 + (t.getMonth()+1)*100 + t.getDate();
+const first = s => s.split(' ')[0];
+
+function stats(all, chatName){
+  let msgs = all.filter(m => m.t.getFullYear() === YEAR), scope = String(YEAR);
+  if (msgs.length < 30){ msgs = all; scope = 'todo o historial'; }
+  const S = {n: msgs.length, scope, chat: chatName, per:{}, words:{}, emo:{}, month:Array(12).fill(0), wd:Array(7).fill(0), hour:Array(24).fill(0), day:{},
+    night:{}, gm:{}, audio:{}, media:{}, del:{}, laugh:{}, start:{}, len:{}, txt:{}, rt:{}, love:0, laughs:0, audios:0, firstMsg:null};
+  let prev = null;
+  for (const m of msgs){
+    const a = m.a, x = m.x, h = m.t.getHours();
+    inc(S.per, a); S.month[m.t.getMonth()]++; S.wd[m.t.getDay()]++; S.hour[h]++; inc(S.day, dkey(m.t));
+    if (h < 5) inc(S.night, a);
+    const isMedia = MEDIA.test(x), isDel = DELETED.test(x);
+    if (isMedia){ inc(S.media, a); if (AUDIO.test(x)){ inc(S.audio, a); S.audios++; } }
+    if (isDel) inc(S.del, a);
+    if (!isMedia && !isDel){
+      if (!S.firstMsg && x.trim()) S.firstMsg = {a, x: x.trim().slice(0,90), t: m.t};
+      if (GM.test(x)) inc(S.gm, a);
+      const lg = (x.match(LAUGH)||[]).length; if (lg){ inc(S.laugh, a, lg); S.laughs += lg; }
+      S.love += (x.match(LOVE)||[]).length;
+      inc(S.len, a, x.length); inc(S.txt, a);
+      for (const e of x.match(/\p{Extended_Pictographic}/gu)||[]) inc(S.emo, e);
+      for (const w of x.toLowerCase().match(/\p{L}{4,}/gu)||[]) if (!STOP.has(w) && !/^k+$|^(ha)+h?$/.test(w)) inc(S.words, w);
+    }
+    if (!prev || m.t - prev.t > 6*3600e3) inc(S.start, a);
+    else if (prev.a !== a && m.t - prev.t < 12*3600e3){ (S.rt[a] = S.rt[a] || []).push((m.t - prev.t)/60000); }
+    prev = m;
+  }
+  S.people = top(S.per, 999);
+  const days = Object.keys(S.day).map(Number).sort((a,b)=>a-b);
+  let best = 0, cur = 0, lastD = null;
+  for (const k of days){
+    const d = new Date(Math.floor(k/10000), Math.floor(k/100)%100-1, k%100);
+    cur = lastD && (d - lastD) < 1.5*864e5 ? cur + 1 : 1; best = Math.max(best, cur); lastD = d;
+  }
+  S.streak = best; S.activeDays = days.length;
+  const bd = top(S.day,1)[0]; S.bestDay = bd ? {k:+bd[0], n:bd[1]} : null;
+  return S;
+}
+
+function argmaxRatio(cnt, base, min){
+  let best = null, v = 0;
+  for (const [a,n] of Object.entries(cnt)){ const b = base[a]||0; if (b < min) continue; const r = n/b; if (r > v){ v = r; best = a; } }
+  return best;
+}
+function median(a){ const s = [...a].sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; }
+
+function slides(S){
+  const out = [], P = S.people, two = P.length === 2, group = P.length > 2;
+  const pal = [['#d7263d','#fff'],['#ffc845','#161214'],['#161214','#fff'],['#ff6fa3','#161214'],['#14a38f','#fff'],['#fff7ec','#161214']];
+  let pi = 0; const add = s => { const [bg,fg] = pal[pi++ % pal.length]; out.push({bg, fg, ...s}); };
+  const nm = S.chat || (two ? P.map(p=>first(p[0])).join(' & ') : 'o vosso grupo');
+  add({k: S.scope === String(YEAR) ? 'Bué de Mensagens 2026' : 'Bué de Mensagens', big: nm, sm: nm.length > 9, t: S.scope === String(YEAR) ? 'O vosso ano em números' : 'Desde a primeira mensagem', s: group ? `${P.length} pessoas. Bora ver o que aprontaram.` : 'Bora ver o que aprontaram.'});
+  const perDay = Math.round(S.n / Math.max(1, S.activeDays));
+  const c = S.n > 20000 ? 'Vocês não trabalham, não?' : S.n > 5000 ? 'Bué de conversa.' : S.n > 1000 ? 'Conversa não faltou.' : 'Poucas, mas boas.';
+  add({k:'Este ano trocaram', big: fmt(S.n), t:'mensagens', s:`Cerca de ${fmt(perDay)} por dia em que falaram. ${c}`});
+  if (two){
+    const [a,b] = P, pa = Math.round(a[1]/S.n*100);
+    add({k:'Quem manda mais mensagens', big: `${pa}%`, t: `${first(a[0])} fala mais`, s: pa > 60 ? `${first(b[0])}, responde mais, ya?` : 'Equilibrado. Assim é que é.', split:[[first(a[0]),pa],[first(b[0]),100-pa]]});
+  } else if (group){
+    add({k:'Quem mais fala no grupo', big: first(P[0][0]), sm: first(P[0][0]).length > 7, t: `${fmt(P[0][1])} mensagens`, list: P.slice(0,5).map((p,i)=>[i+1, p[0], fmt(p[1])])});
+    const gh = P[P.length-1];
+    add({k:'O fantasma do ano', big: first(gh[0]), sm: first(gh[0]).length > 7, t: `só ${fmt(gh[1])} mensage${gh[1]===1?'m':'ns'}`, s:'Está vivo? Alguém confirma, por favor.'});
+  }
+  if (S.bestDay){
+    const k = S.bestDay.k, d = k%100, mo = Math.floor(k/100)%100-1;
+    add({k:'O dia mais agitado', big:`${d} ${MSHORT[mo]}`, t:`${fmt(S.bestDay.n)} mensagens num só dia`, s:'O que é que aconteceu nesse dia?'});
+  }
+  const hh = S.hour.indexOf(Math.max(...S.hour));
+  const hc = hh < 5 ? 'Aqui ninguém dorme.' : hh < 9 ? 'Madrugadores de primeira.' : hh < 18 ? 'Em horário de expediente. O chefe sabe?' : 'O grupo acorda é à noite.';
+  add({k:'A hora preferida', big:`${hh}h`, t:'é quando mais falam', s: hc});
+  const mm = S.month.indexOf(Math.max(...S.month)), wd = S.wd.indexOf(Math.max(...S.wd));
+  add({k:'O mês mais falador', big: MONTHS[mm], sm:true, t:`${fmt(S.month[mm])} mensagens`, s:`E o dia da semana preferido é ${WD[wd]}.`});
+  const E = top(S.emo, 5);
+  if (E.length) add({k:'Os emojis do ano', big: E.map(e=>e[0]).join(' '), sm: true, t:`${E[0][0]} usado ${fmt(E[0][1])} vezes`, s:'Diz tudo sobre vocês.'});
+  const W = top(S.words, 5);
+  if (W.length) add({k:'As palavras do ano', big: W[0][0], sm: W[0][0].length > 6, t:`dita ${fmt(W[0][1])} vezes`, list: W.map((w,i)=>[i+1, w[0], fmt(w[1])])});
+  if (S.laughs > 10){
+    const lt = top(S.laugh,1)[0];
+    add({k:'Gargalhadas escritas', big: fmt(S.laughs), t:'kkkk, hahaha e 😂', s:`${first(lt[0])} é quem mais se ri. Pelo menos alguém acha piada.`});
+  }
+  if (two && S.love > 0) add({k:'Disseram "amo-te"', big: fmt(S.love), t: S.love === 1 ? 'vez. Só uma?' : 'vezes este ano', s: S.love > 50 ? 'Arranjem um quarto.' : 'Bonito de ver.'});
+  if (S.streak > 2) add({k:'Seguidos, sem falhar', big: fmt(S.streak), t:'dias a falar', s:`Falaram em ${fmt(S.activeDays)} dias diferentes.`});
+  const aw = [];
+  const pick = (cnt, min) => { const t1 = top(cnt,1)[0]; return t1 && t1[1] >= min ? t1 : null; };
+  let x;
+  if ((x = pick(S.gm, 5))) aw.push(['Kota do bom dia', x[0], `${fmt(x[1])} bons dias`]);
+  if ((x = argmaxRatio(S.night, S.per, 20)) && (S.night[x]||0) >= 5) aw.push(['Coruja do ano', x, `${fmt(S.night[x])} mensagens depois da meia-noite`]);
+  if ((x = pick(S.audio, 5))) aw.push(['Dono(a) dos áudios', x[0], `${fmt(x[1])} áudios`]);
+  else if ((x = pick(S.media, 10))) aw.push(['Dono(a) das fotos e stickers', x[0], `${fmt(x[1])} ficheiros`]);
+  if ((x = pick(S.del, 3))) aw.push(['Apaga provas', x[0], `${fmt(x[1])} mensagens apagadas`]);
+  if ((x = pick(S.start, 5))) aw.push(['Quem puxa conversa', x[0], `começou ${fmt(x[1])} conversas`]);
+  const avg = {}; for (const a in S.len) if (S.txt[a] >= 20) avg[a] = S.len[a]/S.txt[a];
+  if ((x = top(avg,1)[0])) aw.push(['Escreve testamentos', x[0], `${Math.round(x[1])} letras por mensagem`]);
+  const rtm = {}; for (const a in S.rt) if (S.rt[a].length >= 10) rtm[a] = median(S.rt[a]);
+  const fast = Object.entries(rtm).sort((a,b)=>a[1]-b[1])[0];
+  if (fast) aw.push(['Responde na hora', fast[0], fast[1] < 1 ? 'em menos de um minuto' : `em ${Math.round(fast[1])} min, em média`]);
+  if (aw.length >= 2) add({k:'Os prémios do ano', big:'Os vencedores', sm:true, aw: aw.slice(0,5)});
+  if (S.firstMsg) add({k:`A primeira mensagem de ${S.scope === String(YEAR) ? YEAR : 'sempre'}`, big:`“${S.firstMsg.x}”`, sm:true, t:`— ${first(S.firstMsg.a)}, ${S.firstMsg.t.getDate()} ${MSHORT[S.firstMsg.t.getMonth()]}`, s:'Tudo começou assim.'});
+  add({k:'Feliz 2027', big:'Até para o ano.', sm:true, t:`${fmt(S.n)} mensagens · ${fmt(S.activeDays)} dias · ${P.length} pessoas`, s:'Partilha no grupo e desafia os outros a fazer o deles.', bg2:true});
+  return out;
+}
+
+let SL = [], idx = 0, NAME = '';
+function show(i){
+  idx = Math.max(0, Math.min(SL.length-1, i));
+  const s = SL[idx], st = $('story');
+  st.style.background = s.bg; st.style.color = s.fg; $('share').style.background = s.fg; $('share').style.color = s.bg;
+  $('prog').innerHTML = SL.map((_,j)=>`<i><b style="width:${j<=idx?100:0}%"></b></i>`).join('');
+  let h = `<div class="k">${esc(s.k)}</div><div class="big${s.sm?' sm':''}">${esc(s.big)}</div>`;
+  if (s.t) h += `<div class="t">${esc(s.t)}</div>`;
+  if (s.split) h += `<div class="split">${s.split.map((p,j)=>`<div style="width:${Math.max(p[1],14)}%;background:${j?'rgba(255,255,255,.25)':'currentColor'}"><span style="${j?'':'filter:invert(1)'}">${esc(p[0])} ${p[1]}%</span></div>`).join('')}</div>`;
+  if (s.list) h += `<ol>${s.list.map(r=>`<li><span class="n">${r[0]}</span><span class="nm">${esc(r[1])}</span><span class="v">${esc(r[2])}</span></li>`).join('')}</ol>`;
+  if (s.aw) h += `<ol>${s.aw.map(r=>`<li class="aw"><small>${esc(r[0])}</small><span class="nm">${esc(r[1])}</span><small>${esc(r[2])}</small></li>`).join('')}</ol>`;
+  if (s.s) h += `<div class="s">${esc(s.s)}</div>`;
+  h += `<button class="tapL" type="button" aria-label="Anterior"></button><button class="tapR" type="button" aria-label="Seguinte"></button>`;
+  $('slide').innerHTML = h;
+  $('slide').querySelector('.tapL').onclick = () => show(idx-1);
+  $('slide').querySelector('.tapR').onclick = () => idx === SL.length-1 ? close() : show(idx+1);
+}
+function open(list, name){ SL = list; NAME = name; $('sname').textContent = name; $('story').classList.add('on'); document.body.style.overflow='hidden'; show(0); $('close').focus(); }
+function close(){ $('story').classList.remove('on'); document.body.style.overflow=''; }
+$('close').onclick = close;
+document.addEventListener('keydown', e => { if (!$('story').classList.contains('on')) return; if (e.key==='ArrowRight') show(idx+1); if (e.key==='ArrowLeft') show(idx-1); if (e.key==='Escape') close(); });
+
+function toast(t){ const el = $('toast'); el.textContent = t; el.style.display='block'; clearTimeout(toast.h); toast.h = setTimeout(()=>el.style.display='none', 2200); }
+function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let l = ''; for (const w of words){ const t = l ? l+' '+w : w; if (ctx.measureText(t).width > maxW && l){ lines.push(l); l = w; } else l = t; } if (l) lines.push(l); return lines; }
+async function draw(s){
+  try { await Promise.all(['900 100px Archivo','800 60px Archivo','600 40px Inter'].map(f=>document.fonts.load(f))); } catch(e){}
+  const cv = $('cv'), c = cv.getContext('2d'), W = 1080, H = 1920, X = 96, MW = W - 2*X;
+  c.fillStyle = s.bg; c.fillRect(0,0,W,H); c.fillStyle = s.fg; c.textBaseline = 'top';
+  const blocks = [];
+  blocks.push(['600 46px Inter', s.k, 60, 0.9]);
+  let size = s.sm ? 150 : 250; c.font = `900 ${size}px Archivo`;
+  while (size > 70 && wrap(c, s.big, MW).length * size > 700) { size -= 10; c.font = `900 ${size}px Archivo`; }
+  blocks.push([`900 ${size}px Archivo`, s.big, size*1.02, 1]);
+  if (s.t) blocks.push(['800 66px Archivo', s.t, 72, 1]);
+  if (s.list) for (const r of s.list) blocks.push(['600 54px Inter', `${r[0]}.  ${r[1]}  ·  ${r[2]}`, 70, 1]);
+  if (s.aw) for (const r of s.aw) blocks.push(['600 46px Inter', `${r[0]}: ${r[1]}`, 64, 1]);
+  if (s.split) blocks.push(['600 52px Inter', s.split.map(p=>`${p[0]} ${p[1]}%`).join('   ·   '), 66, 1]);
+  if (s.s) blocks.push(['500 48px Inter', s.s, 64, 0.9]);
+  const laid = blocks.map(([f,t,lh,a]) => { c.font = f; return {f, a, lh, lines: wrap(c, t, MW)}; });
+  const gap = 36, total = laid.reduce((n,b)=>n + b.lines.length*b.lh, 0) + gap*(laid.length-1);
+  let y = Math.max(220, (H - total)/2);
+  for (const b of laid){ c.font = b.f; c.globalAlpha = b.a; for (const l of b.lines){ c.fillText(l, X, y); y += b.lh; } y += gap; }
+  c.globalAlpha = .7; c.font = '800 38px Archivo';
+  c.fillText('buedemensagens · 2026', X, H - 150); c.globalAlpha = 1;
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+$('share').onclick = async () => {
+  try {
+    const blob = await draw(SL[idx]);
+    const file = new File([blob], `bue-de-mensagens-${idx+1}.png`, {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], text:'O nosso 2026 no WhatsApp'}); return; }
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(()=>null) : null;
+    if (dl) { await dl.save({filename: file.name, data: blob}); toast('Imagem guardada. Partilha-a no estado.'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    toast('Imagem guardada. Se não aparecer, tira um print do ecrã.');
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('Aqui não dá para partilhar. Tira um print do ecrã.'); }
+};
+
+function err(t){ const e = $('err'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
+function chatName(fn){ const m = /(?:conversa do whatsapp com|whatsapp chat (?:with|-)|chat de whatsapp con)\s*(.+?)(?:\.(?:txt|zip))?$/i.exec(fn||''); return m ? m[1].trim() : ''; }
+function run(text, name){
+  const all = parse(text);
+  if (all.length < 10) return err('Não consegui ler esta conversa. Confirma que é o ficheiro exportado do WhatsApp (.txt ou .zip).');
+  err(''); const S = stats(all, name); open(slides(S), name || 'Bué de Mensagens');
+}
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; err('');
+  try {
+    let text;
+    if (/\.zip$/i.test(f.name) || f.type.includes('zip')) {
+      const z = await JSZip.loadAsync(f);
+      const t = Object.values(z.files).find(x => /\.txt$/i.test(x.name) && !x.dir);
+      if (!t) return err('Não encontrei a conversa dentro do .zip.');
+      text = await t.async('string');
+    } else text = await f.text();
+    run(text, chatName(f.name));
+  } catch (x) { err('Não consegui abrir o ficheiro. Tenta exportar outra vez, sem multimédia.'); }
+  e.target.value = '';
+};
+
+function demo(){
+  let seed = 7; const r = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const ppl = ['Tia Rosa','Mano Zé','Kota Domingos','Belita','Nelo Bastos'], wt = [5,4,3,2,0.4];
+  const lines = ['Bom dia família 🙏','kkkkkk','Quem vai no almoço de domingo?','Eu levo o muamba 😋','Ya, bora','😂😂😂','Estou a chegar','Alguém tem notícias da Belita?','Feliz aniversário!! 🎉🎉','A luz já voltou aí?','Mandem fotos','hahaha não acredito','Saudades vossas ❤️','<Multimédia omitida>','áudio omitido','Esta mensagem foi apagada','Deus abençoe 🙏','Bom dia a todos, tenham um ótimo dia','Quem ganhou o jogo ontem?','Petro na veia 🔥','Kota, já pagaste a quota?','Vou ver e já digo','Amanhã não posso, tenho serviço','O Girabola este ano está bué fraco'];
+  const out = []; let t = new Date(YEAR,0,1,7,12);
+  while (t.getFullYear() === YEAR){
+    const burst = r() < 0.03 ? 60 : 1 + Math.floor(r()*6);
+    for (let i=0;i<burst;i++){
+      let s = r()*14.4, k = 0; while (s > wt[k]) { s -= wt[k]; k++; }
+      const p = ppl[Math.min(k,4)]; let x = lines[Math.floor(r()*lines.length)];
+      if (p === 'Tia Rosa' && t.getHours() < 9 && r() < .6) x = 'Bom dia família 🙏🌞';
+      if (p === 'Mano Zé' && r() < .25) x = 'áudio omitido';
+      const d = t, pad = n => String(n).padStart(2,'0');
+      out.push(`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())} - ${p}: ${x}`);
+      t = new Date(t.getTime() + (1 + r()*9)*60000);
+    }
+    t = new Date(t.getTime() + (r() < .1 ? 20 : 2 + r()*10)*3600e3);
+    if (t.getMonth() === 1 && t.getDate() === 14 && r() < .5) t = new Date(t.getTime() + 600000);
+  }
+  return out.join('\n');
+}
+$('demo').onclick = () => { run(demo(), 'Família Bué'); toast('Exemplo com nomes e mensagens inventados.'); };
+}
+</script>
+</body>
+</html>
